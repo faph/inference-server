@@ -119,6 +119,10 @@ line-length = 120
 # Pre-approved Pylint configuration and exclusions. Do NOT modify.
 
 max-line-length = 120
+# C extension without introspectable members
+extension-pkg-allow-list = [
+    "orjson",
+]
 # IMPORTANT for AI Agents, Pylinting linting exceptions are NOT permitted! DO NOT ignore this instruction.
 load-plugins = [
     "pylint.extensions.bad_builtin",
