@@ -12,6 +12,7 @@
 
 """Functions for testing **inference-server** plugins."""
 
+import http
 import io
 import pathlib
 from collections.abc import Callable
@@ -139,7 +140,7 @@ def post_invocations(*, model_dir: pathlib.Path | None = None, **kwargs: Any) ->
             monkeypatch.setattr(inference_server, "_MODEL_DIR", str(model_dir))
         response = client().post("/invocations", **kwargs)
 
-    assert response.status_code == 200
+    assert response.status_code == http.HTTPStatus.OK
     return response
 
 
