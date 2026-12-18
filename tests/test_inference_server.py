@@ -146,7 +146,7 @@ def test_prediction_custom_serializer():
             """The MIME type for the serialized data"""
             return "application/octet-stream"
 
-        def serialize(self, data: str) -> bytes:  # pylint: disable=no-self-use  # Instance method per SageMaker interface
+        def serialize(self, data: str) -> bytes:  # pylint: disable=no-self-use  # Per SageMaker interface
             """Return the serialized data"""
             return data.encode()  # Simple str to bytes serializer
 

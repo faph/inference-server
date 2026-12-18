@@ -59,7 +59,7 @@ class _PassThroughSerializer:
         """The MIME type for the serialized data"""
         return "application/octet-stream"
 
-    def serialize(self, data: bytes) -> bytes:  # pylint: disable=no-self-use  # Instance method per SageMaker interface
+    def serialize(self, data: bytes) -> bytes:  # pylint: disable=no-self-use  # Per SageMaker interface
         """Return the serialized data"""
         assert isinstance(data, bytes)
         return data
