@@ -15,22 +15,13 @@
 # See: https://pre-commit.com/
 
 repos:
-  - repo: https://github.com/psf/black
-    rev: 26.12.0
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
     hooks:
+      - # Lint (docstrings, import sorting)
+        id: ruff-check
       - # Format code
-        id: black
-  - repo: https://github.com/econchick/interrogate
-    rev: 1.7.0
-    hooks:
-      - # Enforce documentation
-        id: interrogate
-        exclude: ^tests
-  - repo: https://github.com/PyCQA/isort
-    rev: 9.0.2
-    hooks:
-      - # Sort imports
-        id: isort
+        id: ruff-format
   - repo: https://github.com/Lucas-C/pre-commit-hooks
     rev: v1.5.6
     hooks:

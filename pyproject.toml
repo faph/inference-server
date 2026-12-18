@@ -72,14 +72,12 @@ testing = [
     "pytest-cov",
 ]
 linting = [
-    "black",
-    "interrogate",
-    "isort",
     "mypy",
     "pre-commit",
     "pylint",
     "pylint-per-file-ignores",
     "pytest",  # Because we import this in inference_server.testing
+    "ruff",
 ]
 
 
@@ -97,22 +95,27 @@ build-backend = "hatchling.build"
 source = "vcs"
 
 
-[tool.interrogate]
-
-fail-under = 100
-verbose = 2
-color = true
-omit-covered-files = true
-
-
 [tool.coverage.report]
 
 fail_under = 100
 
 
-[tool.black]
+[tool.ruff]
 
 line-length = 120
+
+
+[tool.ruff.lint]
+
+select = [
+    "D1",  # Enforce docstrings (replaces interrogate)
+    "I",  # Sort imports (replaces isort)
+]
+
+
+[tool.ruff.lint.per-file-ignores]
+
+"tests/*" = ["D1"]
 
 
 [tool.pylint.main]
@@ -151,12 +154,6 @@ per-file-ignores = [
     # Pre-approved Pylint linting exceptions for test files. Do NOT add additional exceptions.
     "tests/*:no-member,protected-access,redefined-outer-name,unused-argument",
 ]
-
-
-[tool.isort]
-
-profile = "black"
-line_length = 120
 
 
 [tool.mypy]
