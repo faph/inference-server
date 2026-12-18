@@ -18,6 +18,7 @@ import enum
 import functools
 import http
 import logging
+from importlib import metadata
 from typing import TYPE_CHECKING
 
 import codetiming
@@ -31,8 +32,6 @@ from inference_server._plugin import hook as plugin_hook
 
 if TYPE_CHECKING:
     from _typeshed.wsgi import WSGIApplication
-
-from importlib import metadata
 
 __all__ = (
     "BatchStrategy",
@@ -90,8 +89,8 @@ def _app(request: werkzeug.Request) -> werkzeug.Response:
     """Return the WSGI application"""
     try:
         route_handler = _ROUTES[(request.method, request.path)]
-    except KeyError:
-        raise werkzeug.exceptions.NotFound()
+    except KeyError as exc:
+        raise werkzeug.exceptions.NotFound() from exc
     response = route_handler(request)
     return response
 
