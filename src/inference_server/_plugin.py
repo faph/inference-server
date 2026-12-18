@@ -154,7 +154,7 @@ def max_payload_in_mb() -> int:
 
     Default: ``6`` (MB)
 
-    The value of :func:`max_payload_in_mb` × :func:`max_concurrent_transforms` should be ≤ 100 MB.
+    The product of :func:`max_payload_in_mb` and :func:`max_concurrent_transforms` should be ≤ 100 MB.
     """
     raise NotImplementedError
 

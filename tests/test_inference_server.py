@@ -50,7 +50,7 @@ def bad_ping():
 
         @staticmethod
         @inference_server.plugin_hook()
-        def ping_fn(model):
+        def ping_fn(model):  # noqa: ARG004  # Hook signature requires the argument
             """Return False to simulate unhealthy service."""
             return False
 
