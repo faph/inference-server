@@ -21,7 +21,7 @@ https://www.sphinx-doc.org/en/master/usage/configuration.html
 # -- Project information -----------------------------------------------------
 
 project = "inference-server"
-copyright = "2023 J.P. Morgan Chase & Co.; 2026 inference-server contributors"
+copyright = "2023 J.P. Morgan Chase & Co.; 2026 inference-server contributors"  # noqa: A001  # Sphinx config var
 author = "inference-server contributors"
 
 

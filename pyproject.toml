@@ -124,6 +124,9 @@ ignore = [
     "PLR2004", # PLR2004: Use of assert in tests (allowed)
     "SLF001", # SLF001: Private member accessed (allowed in tests for internal state verification)
 ]
+"docs/*" = [
+    "INP001", # INP001: docs directory should not contain __init__.py
+]
 
 
 [tool.pylint.main]
