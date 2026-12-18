@@ -9,6 +9,7 @@
 # Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an
 # "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
 # specific language governing permissions and limitations under the License.
+import inspect
 import pathlib
 from typing import Tuple
 
@@ -202,3 +203,24 @@ def test_default_max_concurrent_transforms_hook_is_valid():
 
 def test_default_max_payload_in_mb_hook_is_valid():
     assert inference_server.testing.hookimpl_is_valid(inference_server.default_plugin.max_payload_in_mb)
+
+
+def _hookspecs():
+    return [
+        func
+        for _, func in inspect.getmembers(inference_server._plugin, inspect.isfunction)
+        if hasattr(func, "inference_server_spec")
+    ]
+
+
+def test_hookspecs_found():
+    assert len(_hookspecs()) == 8
+
+
+@pytest.mark.parametrize("spec", _hookspecs(), ids=lambda spec: spec.__name__)
+def test_hookspec_has_no_implementation(spec):
+    # Hook specifications must not provide an implementation (pluggy requirement)
+    # The spec body never uses its arguments, so dummy None values are sufficient
+    args = [None] * len(inspect.signature(spec).parameters)
+    with pytest.raises(NotImplementedError):
+        spec(*args)
