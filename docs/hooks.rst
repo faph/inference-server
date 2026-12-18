@@ -137,13 +137,14 @@ Registering the hooks
 ---------------------
 
 To register the hooks with **inference-server**, we need to add some metadata to the :mod:`shipping_forecast`
-package. In this example, we use :mod:`setuptools` with **entry point** metadata defined in :file:`pyproject.toml`.
-Other *build backends* may support entry point definitions too.
+package. In this example, we declare an **entry point** in :file:`pyproject.toml` using the standard
+``[project.entry-points]`` table, which is supported by any PEP 621 compliant *build backend* (for example,
+*hatchling* or *setuptools*).
 
 .. seealso::
 
-   Setuptools entry point documentation
-      https://setuptools.pypa.io/en/latest/userguide/entry_point.html#entry-points-for-plugins
+   Python Packaging User Guide: Entry points
+      https://packaging.python.org/en/latest/specifications/entry-points/
 
 Add the following content to :file:`pyproject.toml`:
 
@@ -158,5 +159,5 @@ server hooks in :file:`shipping_forecast/__init__.py`.
 
 .. note::
 
-   Additional package metadata should be recorded as with any other Python package. See https://setuptools.pypa.io/ for
-   further details.
+   Additional package metadata should be recorded as with any other Python package. See
+   https://packaging.python.org/en/latest/guides/writing-pyproject-toml/ for further details.

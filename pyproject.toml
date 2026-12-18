@@ -85,15 +85,15 @@ linting = [
 [build-system]
 
 requires = [
-    "setuptools>=45",
-    "wheel",
-    "setuptools_scm[toml]>=6.2",
+    "hatchling",
+    "hatch-vcs",
 ]
-build-backend = "setuptools.build_meta"
+build-backend = "hatchling.build"
 
 
-[tool.setuptools_scm]
-# Section required to populate package version from Git tag
+[tool.hatch.version]
+# Populate the package version from Git tags
+source = "vcs"
 
 
 [tool.interrogate]
