@@ -21,8 +21,8 @@ https://www.sphinx-doc.org/en/master/usage/configuration.html
 # -- Project information -----------------------------------------------------
 
 project = "inference-server"
-copyright = "2023, J.P. Morgan Chase & Co."
-author = "J.P. Morgan Chase & Co."
+copyright = "2023 J.P. Morgan Chase & Co.; 2026 inference-server contributors"
+author = "inference-server contributors"
 
 
 # -- General configuration ---------------------------------------------------
