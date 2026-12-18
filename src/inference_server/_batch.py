@@ -10,16 +10,14 @@
 # "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
 # specific language governing permissions and limitations under the License.
 
-"""
-Batch Transform invocation strategies
-"""
+"""Batch Transform invocation strategies."""
 
 import enum
 
 
 class BatchStrategy(enum.Enum):
     """
-    Enumeration of Batch Transform invocation strategies
+    Enumeration of Batch Transform invocation strategies.
 
     Specifies the number of records to include in a mini-batch for an HTTP inference request. A record is a single unit
     of input data that inference can be made on. For example, a single line in a CSV file is a record.

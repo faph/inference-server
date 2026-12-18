@@ -11,7 +11,7 @@
 # specific language governing permissions and limitations under the License.
 
 """
-Plugin logic
+Plugin logic.
 
 Hook definitions adapted from https://docs.aws.amazon.com/sagemaker/latest/dg/adapt-inference-container.html
 """
@@ -42,7 +42,7 @@ hookspec = pluggy.HookspecMarker(__package__)
 @hookspec(firstresult=True)
 def model_fn(model_dir: str) -> ModelType:
     """
-    A function which loads a model in memory from a given filesystem directory.
+    Load a model in memory from a given filesystem directory.
 
     This function will be called when the server starts up. Here, ``ModelType`` can be any Python class corresponding to
     the model, for example :class:`sklearn.tree.DecisionTreeClassifier`.
@@ -56,7 +56,7 @@ def model_fn(model_dir: str) -> ModelType:
 @hookspec(firstresult=True)
 def ping_fn(model: ModelType) -> bool:
     """
-    A functions wich indicates whether the web application is up and running.
+    Indicate whether the web application is up and running.
 
     In most cases, there is no need to implement this function as the default implementation simply returns ``True``.
     Such an implementation simply confirms that the model is initialized correctly using the :func:`model_fn` and that
@@ -72,7 +72,7 @@ def ping_fn(model: ModelType) -> bool:
 @hookspec(firstresult=True)
 def input_fn(input_data: bytes, content_type: str) -> DataType:
     """
-    A function which converts data sent over an HTTP connection to the input data format the model is expecting.
+    Convert data sent over an HTTP connection to the input data format the model is expecting.
 
     Typically, the HTTP transport uses JSON bytes, but in theory, this could be any serialization format.
 
@@ -87,7 +87,7 @@ def input_fn(input_data: bytes, content_type: str) -> DataType:
 @hookspec(firstresult=True)
 def predict_fn(data: DataType, model: ModelType) -> PredictionType:
     """
-    A function which invokes the model and returns a prediction.
+    Invoke the model and return a prediction.
 
     Argument ``data`` will be populated with the output from :func:`input_fn` and ``model`` will be the output from
     :func:`model_fn`. Data types should therefore correspond between these functions.
@@ -106,7 +106,7 @@ def predict_fn(data: DataType, model: ModelType) -> PredictionType:
 @hookspec(firstresult=True)
 def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAccept) -> tuple[bytes, str]:
     """
-    A function which seriazizes and returns the prediction as bytes along with the corresponding MIME type.
+    Serialize and return the prediction as bytes along with the corresponding MIME type.
 
     The returned data would typically be JSON bytes (MIME type ``aplication/json``), but in theory this could be any
     serialization format as long as the application which invokes the prediction *accepts* this type. The
@@ -122,7 +122,7 @@ def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAc
 @hookspec(firstresult=True)
 def batch_strategy() -> "BatchStrategy":
     """
-    Return the default Batch Transform invocation strategy for this model
+    Return the default Batch Transform invocation strategy for this model.
 
     Default: :attr:`inference_server.BatchStrategy.MULTI_RECORD`
 
@@ -137,7 +137,7 @@ def batch_strategy() -> "BatchStrategy":
 @hookspec(firstresult=True)
 def max_concurrent_transforms() -> int:
     """
-    Return the optimal maximum number of concurrent invocations for this model
+    Return the optimal maximum number of concurrent invocations for this model.
 
     Default: ``1``
 
@@ -150,25 +150,25 @@ def max_concurrent_transforms() -> int:
 @hookspec(firstresult=True)
 def max_payload_in_mb() -> int:
     """
-    Return the maximum allowed size in MB of a single record submitted by a Batch Transform job to the model
+    Return the maximum allowed size in MB of a single record submitted by a Batch Transform job to the model.
 
     Default: ``6`` (MB)
 
-    The value of :func:`max_payload_in_mb` × :func:`max_concurrent_transforms` should be ≤ 100 MB.
+    The product of :func:`max_payload_in_mb` and :func:`max_concurrent_transforms` should be ≤ 100 MB.
     """
     raise NotImplementedError
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def manager() -> pluggy.PluginManager:
     """
-    Return a manager to discover and load plugins for providing hooks
+    Return a manager to discover and load plugins for providing hooks.
 
     Plugins are automatically loaded through entrypoints, group ``inference_server``.
     """
     # The default plugin is imported late, by design: like any other plugin, it is only discovered once the package
     # is fully initialized. This lets it use the public API (``inference_server.plugin_hook``) like external plugins.
-    from inference_server import default_plugin  # pylint: disable=import-outside-toplevel,cyclic-import
+    from inference_server import default_plugin  # noqa: PLC0415  # pylint: disable=cyclic-import
 
     logger.debug("Initializing plugin manager for '%s'", __package__)
     manager_ = pluggy.PluginManager(__package__)

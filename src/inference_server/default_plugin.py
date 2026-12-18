@@ -10,9 +10,7 @@
 # "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
 # specific language governing permissions and limitations under the License.
 
-"""
-Default plugin implementing simple data pass-through hooks
-"""
+"""Default plugin implementing simple data pass-through hooks."""
 
 from collections.abc import Callable
 
@@ -24,9 +22,9 @@ ModelType = Callable[[bytes], bytes]
 
 
 @inference_server.plugin_hook(trylast=True)
-def model_fn(model_dir: str) -> ModelType:  # pylint: disable=unused-argument
+def model_fn(model_dir: str) -> ModelType:  # noqa: ARG001
     """
-    Load a previously serialized ML model from a given filesystem directory
+    Load a previously serialized ML model from a given filesystem directory.
 
     :param model_dir: Local filesystem directory containing model files
     """
@@ -34,9 +32,9 @@ def model_fn(model_dir: str) -> ModelType:  # pylint: disable=unused-argument
 
 
 @inference_server.plugin_hook(trylast=True)
-def ping_fn(model: ModelType) -> bool:  # pylint: disable=unused-argument
+def ping_fn(model: ModelType) -> bool:  # noqa: ARG001
     """
-    Return whether the model is OK up and running
+    Return whether the model is OK up and running.
 
     :param model: Model object
     """
@@ -44,9 +42,9 @@ def ping_fn(model: ModelType) -> bool:  # pylint: disable=unused-argument
 
 
 @inference_server.plugin_hook(trylast=True)
-def input_fn(input_data: bytes, content_type: str) -> bytes:  # pylint: disable=unused-argument
+def input_fn(input_data: bytes, content_type: str) -> bytes:  # noqa: ARG001
     """
-    Deserialize data sent over HTTP
+    Deserialize data sent over HTTP.
 
     The input_fn function is responsible for deserializing your input data so that it can be passed to your model. It
     takes input data and content type as parameters, and returns deserialized data.
@@ -60,7 +58,7 @@ def input_fn(input_data: bytes, content_type: str) -> bytes:  # pylint: disable=
 @inference_server.plugin_hook(trylast=True)
 def predict_fn(data: bytes, model: ModelType) -> bytes:
     """
-    Apply inference to input features and return a prediction
+    Apply inference to input features and return a prediction.
 
     The predict_fn function is responsible for getting predictions from the model. It takes the model and the data
     returned from input_fn as parameters, and returns the prediction.
@@ -72,11 +70,12 @@ def predict_fn(data: bytes, model: ModelType) -> bytes:
 
 
 @inference_server.plugin_hook(trylast=True)
-def output_fn(  # pylint: disable=unused-argument
-    prediction: bytes, accept: werkzeug.datastructures.MIMEAccept
+def output_fn(
+    prediction: bytes,
+    accept: werkzeug.datastructures.MIMEAccept,  # noqa: ARG001
 ) -> tuple[bytes, str]:
     """
-    Serialize the prediction as bytes to be sent over HTTP, return tuple of (content, content_type)
+    Serialize the prediction as bytes to be sent over HTTP, return tuple of (content, content_type).
 
     The output_fn function is responsible for serializing the data that the predict_fn function returns as a prediction.
 
@@ -88,23 +87,17 @@ def output_fn(  # pylint: disable=unused-argument
 
 @inference_server.plugin_hook(trylast=True)
 def batch_strategy() -> inference_server.BatchStrategy:
-    """
-    Return Batch Transform processing strategy.
-    """
+    """Return Batch Transform processing strategy."""
     return inference_server.BatchStrategy.MULTI_RECORD
 
 
 @inference_server.plugin_hook(trylast=True)
 def max_concurrent_transforms() -> int:
-    """
-    Return maximum number of parallel requests.
-    """
+    """Return maximum number of parallel requests."""
     return 1
 
 
 @inference_server.plugin_hook(trylast=True)
 def max_payload_in_mb() -> int:
-    """
-    Return the maximum allowed size in MB of the payload.
-    """
+    """Return the maximum allowed size in MB of the payload."""
     return 6
