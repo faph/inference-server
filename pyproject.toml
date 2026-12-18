@@ -40,7 +40,7 @@ keywords = [
 ]
 
 # Minimum supported Python version
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 # All runtime dependencies that must be packaged, pin major version only.
 dependencies = [
     "botocore",  # This is a dependency of inference_server.testing, so not technically a *testing* dependency.

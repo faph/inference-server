@@ -17,7 +17,7 @@ import io
 import pathlib
 from collections.abc import Callable
 from types import ModuleType
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeVar, overload
 
 import botocore.response  # type: ignore[import-untyped]
 import pluggy
@@ -27,26 +27,31 @@ import werkzeug.test
 import inference_server
 from inference_server import _plugin
 
+_DataT_contra = TypeVar("_DataT_contra", contravariant=True)
+_PredictionT_co = TypeVar("_PredictionT_co", covariant=True)
+_DataT = TypeVar("_DataT")
+_PredictionT = TypeVar("_PredictionT")
 
-class ImplementsSerialize(Protocol):
+
+class ImplementsSerialize(Protocol[_DataT_contra]):
     """Interface compatible with :class:`sagemaker.serializers.BaseSerializer`."""
 
     @property
     def CONTENT_TYPE(self) -> str:  # noqa: N802  # Follows the SageMaker serializer interface
         """The MIME type for the serialized data."""
 
-    def serialize(self, data: Any) -> bytes:
+    def serialize(self, data: _DataT_contra) -> bytes:
         """Return the serialized data."""
 
 
-class ImplementsDeserialize(Protocol):
+class ImplementsDeserialize(Protocol[_PredictionT_co]):
     """Interface compatible with :class:`sagemaker.deserializers.BaseDeserializer`."""
 
     @property
     def ACCEPT(self) -> tuple[str]:  # noqa: N802  # Follows the SageMaker deserializer interface
         """The content types that are supported by this deserializer."""
 
-    def deserialize(self, stream: botocore.response.StreamingBody, content_type: str) -> Any:
+    def deserialize(self, stream: botocore.response.StreamingBody, content_type: str) -> _PredictionT_co:
         """Return the deserialized data."""
 
 
@@ -72,22 +77,65 @@ class _PassThroughDeserializer:
         """The content types that are supported by this deserializer."""
         return ("application/octet-stream",)
 
-    def deserialize(self, stream: "botocore.response.StreamingBody", content_type: str) -> Any:
+    def deserialize(self, stream: "botocore.response.StreamingBody", content_type: str) -> bytes:
         """Return the deserialized data."""
         assert content_type in self.ACCEPT
         try:
-            return stream.read()
+            body: bytes = stream.read()
         finally:
             stream.close()
+        return body
 
 
+@overload
 def predict(
-    data: Any,
+    data: bytes,
     *,
     model_dir: pathlib.Path | None = None,
-    serializer: ImplementsSerialize | None = None,
-    deserializer: ImplementsDeserialize | None = None,
-) -> Any:
+    serializer: None = None,
+    deserializer: None = None,
+) -> bytes: ...
+
+
+@overload
+def predict(
+    data: _DataT,
+    *,
+    model_dir: pathlib.Path | None = None,
+    serializer: ImplementsSerialize[_DataT],
+    deserializer: None = None,
+) -> bytes: ...
+
+
+@overload
+def predict(
+    data: bytes,
+    *,
+    model_dir: pathlib.Path | None = None,
+    serializer: None = None,
+    deserializer: ImplementsDeserialize[_PredictionT],
+) -> _PredictionT: ...
+
+
+@overload
+def predict(
+    data: _DataT,
+    *,
+    model_dir: pathlib.Path | None = None,
+    serializer: ImplementsSerialize[_DataT],
+    deserializer: ImplementsDeserialize[_PredictionT],
+) -> _PredictionT: ...
+
+
+# The overloads above provide the public typing. The serializer is contravariant, so only ``Any`` accepts every
+# ``ImplementsSerialize[_DataT]`` overload argument here, whereas the covariant deserializer can simply use ``object``.
+def predict(
+    data: object,
+    *,
+    model_dir: pathlib.Path | None = None,
+    serializer: ImplementsSerialize[Any] | None = None,
+    deserializer: ImplementsDeserialize[object] | None = None,
+) -> object:
     """
     Invoke the model and return a prediction.
 
@@ -99,20 +147,20 @@ def predict(
     :param deserializer: Optional. A deserializer for processing the prediction as sent by the model server. Should be
                          compatible with :class:`sagemaker.deserializers.BaseDeserializer`. Default: bytes pass-through.
     """
-    serializer = serializer or _PassThroughSerializer()
-    deserializer = deserializer or _PassThroughDeserializer()
+    active_serializer: ImplementsSerialize[Any] = serializer or _PassThroughSerializer()
+    active_deserializer: ImplementsDeserialize[object] = deserializer or _PassThroughDeserializer()
 
-    serialized_data = serializer.serialize(data)
+    serialized_data = active_serializer.serialize(data)
     http_headers = {
-        "Content-Type": serializer.CONTENT_TYPE,  # The serializer declares the content-type of the input data
-        "Accept": ", ".join(deserializer.ACCEPT),  # The deserializer dictates the content-type of the prediction
+        "Content-Type": active_serializer.CONTENT_TYPE,  # The serializer declares the content-type of the input data
+        "Accept": ", ".join(active_deserializer.ACCEPT),  # The deserializer dictates the content-type of the prediction
     }
     prediction_response = post_invocations(model_dir=model_dir, data=serialized_data, headers=http_headers)
     prediction_stream = botocore.response.StreamingBody(
         raw_stream=io.BytesIO(prediction_response.data),
         content_length=prediction_response.content_length,
     )
-    return deserializer.deserialize(prediction_stream, content_type=prediction_response.content_type)
+    return active_deserializer.deserialize(prediction_stream, content_type=prediction_response.content_type)
 
 
 def client() -> werkzeug.test.Client:
@@ -125,7 +173,11 @@ def client() -> werkzeug.test.Client:
     return werkzeug.test.Client(inference_server.create_app())
 
 
-def post_invocations(*, model_dir: pathlib.Path | None = None, **kwargs: Any) -> werkzeug.test.TestResponse:
+def post_invocations(
+    *,
+    model_dir: pathlib.Path | None = None,
+    **kwargs: Any,  # noqa: ANN401  # Passed through to werkzeug
+) -> werkzeug.test.TestResponse:
     """
     Send an HTTP POST request to ``/invocations`` using a test HTTP client and return the response.
 
