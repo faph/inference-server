@@ -14,7 +14,7 @@
 Default plugin implementing simple data pass-through hooks
 """
 
-from typing import Callable, Tuple
+from collections.abc import Callable
 
 import werkzeug.datastructures
 
@@ -72,7 +72,7 @@ def predict_fn(data: bytes, model: ModelType) -> bytes:
 
 
 @inference_server.plugin_hook(trylast=True)
-def output_fn(prediction: bytes, accept: werkzeug.datastructures.MIMEAccept) -> Tuple[bytes, str]:
+def output_fn(prediction: bytes, accept: werkzeug.datastructures.MIMEAccept) -> tuple[bytes, str]:
     """
     Serialize the prediction as bytes to be sent over HTTP, return tuple of (content, content_type)
 

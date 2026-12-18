@@ -19,7 +19,7 @@ Hook definitions adapted from https://docs.aws.amazon.com/sagemaker/latest/dg/ad
 import functools
 import logging
 import sys
-from typing import TYPE_CHECKING, Any, Tuple
+from typing import TYPE_CHECKING, Any
 
 import pluggy
 import werkzeug.datastructures
@@ -104,7 +104,7 @@ def predict_fn(data: DataType, model: ModelType) -> PredictionType:
 
 
 @hookspec(firstresult=True)
-def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAccept) -> Tuple[bytes, str]:
+def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAccept) -> tuple[bytes, str]:
     """
     A function which seriazizes and returns the prediction as bytes along with the corresponding MIME type.
 

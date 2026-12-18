@@ -15,7 +15,6 @@ Tests for **inference-server**
 
 import inspect
 import pathlib
-from typing import Tuple
 
 import botocore.response
 import pytest
@@ -155,7 +154,7 @@ def test_prediction_custom_serializer():
         """Deserializer from bytes to str"""
 
         @property
-        def ACCEPT(self) -> Tuple[str]:
+        def ACCEPT(self) -> tuple[str]:
             """The content types that are supported by this deserializer"""
             return ("application/octet-stream",)
 
