@@ -126,7 +126,7 @@ def client() -> werkzeug.test.Client:
     return werkzeug.test.Client(inference_server.create_app())
 
 
-def post_invocations(*, model_dir: Optional[pathlib.Path] = None, **kwargs) -> werkzeug.test.TestResponse:
+def post_invocations(*, model_dir: Optional[pathlib.Path] = None, **kwargs: Any) -> werkzeug.test.TestResponse:
     """
     Send an HTTP POST request to ``/invocations`` using a test HTTP client and return the response
 
@@ -150,7 +150,7 @@ def plugin_manager() -> pluggy.PluginManager:
     return inference_server._plugin.manager()
 
 
-def plugin_is_registered(plugin: Union[Type, ModuleType]) -> bool:
+def plugin_is_registered(plugin: Union[Type[Any], ModuleType]) -> bool:
     """
     Return whether the given plugin is registered with :mod:`inference_server`
 
@@ -166,7 +166,7 @@ def plugin_is_registered(plugin: Union[Type, ModuleType]) -> bool:
     return plugin_manager().is_registered(plugin)
 
 
-def hookimpl_is_valid(function: Callable) -> bool:
+def hookimpl_is_valid(function: Callable[..., Any]) -> bool:
     """
     Return whether the given function is a valid implementation of an :mod:`inference_server` hook
 

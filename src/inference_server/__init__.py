@@ -127,7 +127,7 @@ def _handle_ping(request: werkzeug.Request) -> werkzeug.Response:
     return werkzeug.Response(status=status)
 
 
-def _handle_execution_parameters(request: werkzeug.Request):
+def _handle_execution_parameters(request: werkzeug.Request) -> werkzeug.Response:
     """
     Handle an incoming execution-parameters GET request
 
