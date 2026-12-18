@@ -57,8 +57,9 @@ class BatchStrategy(enum.Enum):
     Specifies the number of records to include in a mini-batch for an HTTP inference request. A record is a single unit
     of input data that inference can be made on. For example, a single line in a CSV file is a record.
 
-    See: https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_CreateTransformJob.html#sagemaker-CreateTransformJob-request-BatchStrategy
-    """  # noqa: E501
+    See:
+    https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_CreateTransformJob.html#sagemaker-CreateTransformJob-request-BatchStrategy
+    """
 
     #: Batch Transform job to invoke the model with a single record per request
     SINGLE_RECORD = "SingleRecord"
@@ -112,7 +113,7 @@ def _handle_invocations(request: werkzeug.Request) -> werkzeug.Response:
         return werkzeug.Response(prediction_bytes, mimetype=content_type)
 
 
-def _handle_ping(request: werkzeug.Request) -> werkzeug.Response:
+def _handle_ping(request: werkzeug.Request) -> werkzeug.Response:  # pylint: disable=unused-argument
     """
     Handle an incoming ping HEAD request
 
@@ -126,7 +127,7 @@ def _handle_ping(request: werkzeug.Request) -> werkzeug.Response:
     return werkzeug.Response(status=status)
 
 
-def _handle_execution_parameters(request: werkzeug.Request) -> werkzeug.Response:
+def _handle_execution_parameters(request: werkzeug.Request) -> werkzeug.Response:  # pylint: disable=unused-argument
     """
     Handle an incoming execution-parameters GET request
 
