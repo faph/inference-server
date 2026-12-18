@@ -47,7 +47,7 @@ def client():
 def bad_ping():
     """Temporarily register a plugin which reports the service as unhealthy"""
 
-    class PingPlugin:
+    class PingPlugin:  # pylint: disable=too-few-public-methods  # Plugins may be classes defining a single hook
         """Plugin which just defines a ping_fun"""
 
         @staticmethod
@@ -68,7 +68,7 @@ def bad_ping():
 def model_using_dir():
     """Temporarily register a plugin which verifies a custom model directory is used"""
 
-    class ModelPlugin:
+    class ModelPlugin:  # pylint: disable=too-few-public-methods  # Plugins may be classes defining a single hook
         """Plugin which just defines a model_fn"""
 
         @staticmethod
