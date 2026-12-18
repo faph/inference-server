@@ -10,9 +10,7 @@
 # "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
 # specific language governing permissions and limitations under the License.
 
-"""
-Functions for testing **inference-server** plugins
-"""
+"""Functions for testing **inference-server** plugins."""
 
 import io
 import pathlib
@@ -30,51 +28,51 @@ from inference_server import _plugin
 
 
 class ImplementsSerialize(Protocol):
-    """Interface compatible with :class:`sagemaker.serializers.BaseSerializer`"""
+    """Interface compatible with :class:`sagemaker.serializers.BaseSerializer`."""
 
     @property
-    def CONTENT_TYPE(self) -> str:  # pylint: disable=invalid-name  # Follows the SageMaker serializer interface
-        """The MIME type for the serialized data"""
+    def CONTENT_TYPE(self) -> str:  # noqa: N802  # Follows the SageMaker serializer interface
+        """The MIME type for the serialized data."""
 
     def serialize(self, data: Any) -> bytes:
-        """Return the serialized data"""
+        """Return the serialized data."""
 
 
 class ImplementsDeserialize(Protocol):
-    """Interface compatible with :class:`sagemaker.deserializers.BaseDeserializer`"""
+    """Interface compatible with :class:`sagemaker.deserializers.BaseDeserializer`."""
 
     @property
-    def ACCEPT(self) -> tuple[str]:  # pylint: disable=invalid-name  # Follows the SageMaker deserializer interface
-        """The content types that are supported by this deserializer"""
+    def ACCEPT(self) -> tuple[str]:  # noqa: N802  # Follows the SageMaker deserializer interface
+        """The content types that are supported by this deserializer."""
 
     def deserialize(self, stream: botocore.response.StreamingBody, content_type: str) -> Any:
-        """Return the deserialized data"""
+        """Return the deserialized data."""
 
 
 class _PassThroughSerializer:
-    """Serialize bytes as bytes"""
+    """Serialize bytes as bytes."""
 
     @property
-    def CONTENT_TYPE(self) -> str:  # pylint: disable=invalid-name  # Follows the SageMaker serializer interface
-        """The MIME type for the serialized data"""
+    def CONTENT_TYPE(self) -> str:  # noqa: N802  # Follows the SageMaker serializer interface
+        """The MIME type for the serialized data."""
         return "application/octet-stream"
 
     def serialize(self, data: bytes) -> bytes:  # pylint: disable=no-self-use  # Per SageMaker interface
-        """Return the serialized data"""
+        """Return the serialized data."""
         assert isinstance(data, bytes)
         return data
 
 
 class _PassThroughDeserializer:
-    """Deserialize bytes as bytes"""
+    """Deserialize bytes as bytes."""
 
     @property
-    def ACCEPT(self) -> tuple[str]:  # pylint: disable=invalid-name  # Follows the SageMaker deserializer interface
-        """The content types that are supported by this deserializer"""
+    def ACCEPT(self) -> tuple[str]:  # noqa: N802  # Follows the SageMaker deserializer interface
+        """The content types that are supported by this deserializer."""
         return ("application/octet-stream",)
 
     def deserialize(self, stream: "botocore.response.StreamingBody", content_type: str) -> Any:
-        """Return the deserialized data"""
+        """Return the deserialized data."""
         assert content_type in self.ACCEPT
         try:
             return stream.read()
@@ -90,7 +88,7 @@ def predict(
     deserializer: ImplementsDeserialize | None = None,
 ) -> Any:
     """
-    Invoke the model and return a prediction
+    Invoke the model and return a prediction.
 
     :param data:         Model input data
     :param model_dir:    Optional pass a custom model directory to load the model from. Default is
@@ -113,13 +111,12 @@ def predict(
         raw_stream=io.BytesIO(prediction_response.data),
         content_length=prediction_response.content_length,
     )
-    prediction_deserialized = deserializer.deserialize(prediction_stream, content_type=prediction_response.content_type)
-    return prediction_deserialized
+    return deserializer.deserialize(prediction_stream, content_type=prediction_response.content_type)
 
 
 def client() -> werkzeug.test.Client:
     """
-    Return an HTTP test client for :mod:`inference_server`
+    Return an HTTP test client for :mod:`inference_server`.
 
     The test client is simply a :class:`werkzeug.test.Client` instance which loads the **inference-server** WSGI app.
     Consult the :mod:`werkzeug` documentation for details how to use the test client.
@@ -129,7 +126,7 @@ def client() -> werkzeug.test.Client:
 
 def post_invocations(*, model_dir: pathlib.Path | None = None, **kwargs: Any) -> werkzeug.test.TestResponse:
     """
-    Send an HTTP POST request to ``/invocations`` using a test HTTP client and return the response
+    Send an HTTP POST request to ``/invocations`` using a test HTTP client and return the response.
 
     This function should be used to verify an inference request using the full **inference-server** logic.
 
@@ -147,13 +144,13 @@ def post_invocations(*, model_dir: pathlib.Path | None = None, **kwargs: Any) ->
 
 
 def plugin_manager() -> pluggy.PluginManager:
-    """Return the plugin manager used by **inference-server**"""
+    """Return the plugin manager used by **inference-server**."""
     return _plugin.manager()
 
 
 def plugin_is_registered(plugin: type[Any] | ModuleType) -> bool:
     """
-    Return whether the given plugin is registered with :mod:`inference_server`
+    Return whether the given plugin is registered with :mod:`inference_server`.
 
     This validates whether a plugin entrypoint is defined in :file:`pyproject.toml` like this:
 
@@ -169,7 +166,7 @@ def plugin_is_registered(plugin: type[Any] | ModuleType) -> bool:
 
 def hookimpl_is_valid(function: Callable[..., Any]) -> bool:
     """
-    Return whether the given function is a valid implementation of an :mod:`inference_server` hook
+    Return whether the given function is a valid implementation of an :mod:`inference_server` hook.
 
     :param function: The hook function to validate
     """

@@ -10,9 +10,7 @@
 # "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
 # specific language governing permissions and limitations under the License.
 
-"""
-Pluggable Python HTTP web service (WSGI) for real-time AI/ML model inference compatible with Amazon SageMaker
-"""
+"""Pluggable Python HTTP web service (WSGI) for real-time AI/ML model inference compatible with Amazon SageMaker."""
 
 import functools
 import http
@@ -54,7 +52,7 @@ plugin_hook = _plugin.hook
 
 def create_app() -> "WSGIApplication":
     """
-    Initialize and return the WSGI application
+    Initialize and return the WSGI application.
 
     This is the WSGI application factory function that needs to be passed to a WSGI-compatible web server.
     """
@@ -63,7 +61,7 @@ def create_app() -> "WSGIApplication":
 
 def warmup() -> None:
     """
-    Initialize any additional resources upfront
+    Initialize any additional resources upfront.
 
     This will call the ``model_fn`` plugin hook.
     """
@@ -72,18 +70,17 @@ def warmup() -> None:
 
 @werkzeug.Request.application
 def _app(request: werkzeug.Request) -> werkzeug.Response:
-    """Return the WSGI application"""
+    """Return the WSGI application."""
     try:
         route_handler = _ROUTES[(request.method, request.path)]
     except KeyError as exc:
-        raise werkzeug.exceptions.NotFound() from exc
-    response = route_handler(request)
-    return response
+        raise werkzeug.exceptions.NotFound from exc
+    return route_handler(request)
 
 
 def _handle_invocations(request: werkzeug.Request) -> werkzeug.Response:
     """
-    Handle an incoming inference POST request
+    Handle an incoming inference POST request.
 
     :param request: HTTP request data
     """
@@ -98,23 +95,20 @@ def _handle_invocations(request: werkzeug.Request) -> werkzeug.Response:
         return werkzeug.Response(prediction_bytes, mimetype=content_type)
 
 
-def _handle_ping(request: werkzeug.Request) -> werkzeug.Response:  # pylint: disable=unused-argument
+def _handle_ping(request: werkzeug.Request) -> werkzeug.Response:  # noqa: ARG001
     """
-    Handle an incoming ping HEAD request
+    Handle an incoming ping HEAD request.
 
     :param request: HTTP request data
     """
     pm = _plugin.manager()
-    if pm.hook.ping_fn(model=_model()):
-        status = http.HTTPStatus.OK
-    else:
-        status = http.HTTPStatus.SERVICE_UNAVAILABLE
+    status = http.HTTPStatus.OK if pm.hook.ping_fn(model=_model()) else http.HTTPStatus.SERVICE_UNAVAILABLE
     return werkzeug.Response(status=status)
 
 
-def _handle_execution_parameters(request: werkzeug.Request) -> werkzeug.Response:  # pylint: disable=unused-argument
+def _handle_execution_parameters(request: werkzeug.Request) -> werkzeug.Response:  # noqa: ARG001
     """
-    Handle an incoming execution-parameters GET request
+    Handle an incoming execution-parameters GET request.
 
     This will enable BatchTransform job to choose the optimal tuning parameters during runtime.
     :param request: HTTP request data
@@ -136,11 +130,9 @@ _ROUTES = {
 }
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _model() -> _plugin.ModelType:
-    """
-    Load a previously serialized ML model from a given filesystem directory
-    """
+    """Load a previously serialized ML model from a given filesystem directory."""
     pm = _plugin.manager()
     logger.info("Loading model using 'model_fn' hook...")
     model = pm.hook.model_fn(model_dir=_MODEL_DIR)

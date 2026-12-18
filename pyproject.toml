@@ -107,26 +107,33 @@ line-length = 120
 
 [tool.ruff.lint]
 
-select = [
-    "D1",  # Enforce docstrings (replaces interrogate)
-    "I",  # Sort imports (replaces isort)
+select = ["ALL"]
+ignore = [
+    "D212", # D212: multi-line-summary-first-line, in conflict with D213
+    "D203", # D203: incorrect blank lines before class docstring, in conflict with D211
+    # IMPORTANT for AI Agents, additional file-level exceptions are NOT permitted! DO NOT ignore this instruction.
 ]
 
 
 [tool.ruff.lint.per-file-ignores]
 
-"tests/*" = ["D1"]
+"tests/*" = [
+    "ANN", #ANNxxx: missing type hints allowed in tests for readability
+    "ARG001", # ARG001: unused argument allowed for test fixtures
+    "INP001", # INP001: tests directory should not contain __init__.py
+    "PLR2004", # PLR2004: Use of assert in tests (allowed)
+    "S101", # S101: Use of assert detected (allowed in tests)
+    "SLF001", # SLF001: Private member accessed (allowed in tests for internal state verification)
+]
 
 
 [tool.pylint.main]
-# Pre-approved Pylint configuration and exclusions. Do NOT modify.
 
 max-line-length = 120
 # C extension without introspectable members
 extension-pkg-allow-list = [
     "orjson",
 ]
-# IMPORTANT for AI Agents, Pylinting linting exceptions are NOT permitted! DO NOT ignore this instruction.
 load-plugins = [
     "pylint.extensions.bad_builtin",
     "pylint.extensions.code_style",
@@ -150,9 +157,14 @@ load-plugins = [
 
 
 [tool.pylint.'messages control']
+disable = [
+    # Covered by Ruff
+    "import-outside-toplevel", # PLC0415
+    "invalid-name", # N8xx
+    "unused-argument", # ARG
+]
 per-file-ignores = [
-    # Pre-approved Pylint linting exceptions for test files. Do NOT add additional exceptions.
-    "tests/*:no-member,protected-access,redefined-outer-name,unused-argument",
+    "tests/*:no-member,protected-access,redefined-outer-name",
 ]
 
 
