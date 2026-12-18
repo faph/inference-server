@@ -13,7 +13,7 @@ like this:
 
 .. code-block:: docker
 
-   FROM python:3.10
+   FROM python:3.14
 
    COPY entrypoint.sh /usr/local/bin/
    RUN python -m pip install \
