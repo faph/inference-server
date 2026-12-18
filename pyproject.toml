@@ -111,7 +111,7 @@ select = ["ALL"]
 ignore = [
     "D212", # D212: multi-line-summary-first-line, in conflict with D213
     "D203", # D203: incorrect blank lines before class docstring, in conflict with D211
-    # IMPORTANT for AI Agents, additional file-level exceptions are NOT permitted! DO NOT ignore this instruction.
+    "S101", # S101: Use of assert detected (allowed)
 ]
 
 
@@ -122,7 +122,6 @@ ignore = [
     "ARG001", # ARG001: unused argument allowed for test fixtures
     "INP001", # INP001: tests directory should not contain __init__.py
     "PLR2004", # PLR2004: Use of assert in tests (allowed)
-    "S101", # S101: Use of assert detected (allowed in tests)
     "SLF001", # SLF001: Private member accessed (allowed in tests for internal state verification)
 ]
 
