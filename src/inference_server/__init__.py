@@ -14,7 +14,6 @@
 Pluggable Python HTTP web service (WSGI) for real-time AI/ML model inference compatible with Amazon SageMaker
 """
 
-import enum
 import functools
 import http
 import logging
@@ -27,8 +26,8 @@ import werkzeug
 import werkzeug.exceptions
 from werkzeug.datastructures import MIMEAccept
 
-import inference_server._plugin
-from inference_server._plugin import hook as plugin_hook
+from inference_server import _plugin
+from inference_server._batch import BatchStrategy
 
 if TYPE_CHECKING:
     from _typeshed.wsgi import WSGIApplication
@@ -49,22 +48,8 @@ _MODEL_DIR = "/opt/ml/model"
 
 logger = logging.getLogger(__package__)
 
-
-class BatchStrategy(enum.Enum):
-    """
-    Enumeration of Batch Transform invocation strategies
-
-    Specifies the number of records to include in a mini-batch for an HTTP inference request. A record is a single unit
-    of input data that inference can be made on. For example, a single line in a CSV file is a record.
-
-    See:
-    https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_CreateTransformJob.html#sagemaker-CreateTransformJob-request-BatchStrategy
-    """
-
-    #: Batch Transform job to invoke the model with a single record per request
-    SINGLE_RECORD = "SingleRecord"
-    #: Batch Transform job to invoke the model with multiple records per request
-    MULTI_RECORD = "MultiRecord"
+#: Decorator for plugin hook implementations
+plugin_hook = _plugin.hook
 
 
 def create_app() -> "WSGIApplication":
@@ -103,7 +88,7 @@ def _handle_invocations(request: werkzeug.Request) -> werkzeug.Response:
     :param request: HTTP request data
     """
     with codetiming.Timer(text="Invocation took {:.3f} seconds", logger=logger.debug):
-        pm = inference_server._plugin.manager()
+        pm = _plugin.manager()
         # Deserialize HTTP body payload (bytes) into input features
         data = pm.hook.input_fn(input_data=request.data, content_type=request.content_type)
         # Then use the model to make a prediction
@@ -119,7 +104,7 @@ def _handle_ping(request: werkzeug.Request) -> werkzeug.Response:  # pylint: dis
 
     :param request: HTTP request data
     """
-    pm = inference_server._plugin.manager()
+    pm = _plugin.manager()
     if pm.hook.ping_fn(model=_model()):
         status = http.HTTPStatus.OK
     else:
@@ -134,7 +119,7 @@ def _handle_execution_parameters(request: werkzeug.Request) -> werkzeug.Response
     This will enable BatchTransform job to choose the optimal tuning parameters during runtime.
     :param request: HTTP request data
     """
-    pm = inference_server._plugin.manager()
+    pm = _plugin.manager()
     response_data = {
         "BatchStrategy": pm.hook.batch_strategy(),
         "MaxConcurrentTransforms": pm.hook.max_concurrent_transforms(),
@@ -152,11 +137,11 @@ _ROUTES = {
 
 
 @functools.lru_cache(maxsize=None)
-def _model() -> inference_server._plugin.ModelType:
+def _model() -> _plugin.ModelType:
     """
     Load a previously serialized ML model from a given filesystem directory
     """
-    pm = inference_server._plugin.manager()
+    pm = _plugin.manager()
     logger.info("Loading model using 'model_fn' hook...")
     model = pm.hook.model_fn(model_dir=_MODEL_DIR)
     logger.info("Finished loading model %s", model)

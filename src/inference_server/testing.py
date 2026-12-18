@@ -26,7 +26,7 @@ import pytest
 import werkzeug.test
 
 import inference_server
-import inference_server._plugin
+from inference_server import _plugin
 
 
 class ImplementsSerialize(Protocol):
@@ -148,7 +148,7 @@ def post_invocations(*, model_dir: pathlib.Path | None = None, **kwargs: Any) ->
 
 def plugin_manager() -> pluggy.PluginManager:
     """Return the plugin manager used by **inference-server**"""
-    return inference_server._plugin.manager()
+    return _plugin.manager()
 
 
 def plugin_is_registered(plugin: type[Any] | ModuleType) -> bool:

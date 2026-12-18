@@ -25,7 +25,7 @@ import pluggy
 import werkzeug.datastructures
 
 if TYPE_CHECKING:
-    import inference_server
+    from inference_server._batch import BatchStrategy
 
 ModelType = Any
 DataType = Any
@@ -120,7 +120,7 @@ def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAc
 
 
 @hookspec(firstresult=True)
-def batch_strategy() -> "inference_server.BatchStrategy":
+def batch_strategy() -> "BatchStrategy":
     """
     Return the default Batch Transform invocation strategy for this model
 
@@ -164,9 +164,11 @@ def manager() -> pluggy.PluginManager:
     """
     Return a manager to discover and load plugins for providing hooks
 
-    Plugins are automatically loaded through (setuptools) entrypoints, group ``inference_server``.
+    Plugins are automatically loaded through entrypoints, group ``inference_server``.
     """
-    from inference_server import default_plugin
+    # The default plugin is imported late, by design: like any other plugin, it is only discovered once the package
+    # is fully initialized. This lets it use the public API (``inference_server.plugin_hook``) like external plugins.
+    from inference_server import default_plugin  # pylint: disable=import-outside-toplevel,cyclic-import
 
     logger.debug("Initializing plugin manager for '%s'", __package__)
     manager_ = pluggy.PluginManager(__package__)
