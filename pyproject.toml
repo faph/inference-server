@@ -18,9 +18,6 @@
 name = "inference-server"
 dynamic = ["version"]
 
-authors = [
-    { name = "J.P. Morgan Chase & Co.", email = "open_source@jpmorgan.com" }
-]
 description = "Deploy your AI/ML model to Amazon SageMaker for Real-Time Inference and Batch Transform using your own Docker container image."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -36,7 +33,6 @@ keywords = [
     "docker",
     "http-server",
     "inference",
-    "jpmorganchase",
     "machine-learning",
     "python",
     "sagemaker",
@@ -47,7 +43,7 @@ keywords = [
 requires-python = ">=3.10"
 # All runtime dependencies that must be packaged, pin major version only.
 dependencies = [
-    "botocore",
+    "botocore",  # This is a dependency of inference_server.testing, so not technically a *testing* dependency.
     "codetiming~=1.4",
     "orjson~=3.0",
     "pluggy~=1.0",
@@ -89,15 +85,15 @@ linting = [
 [build-system]
 
 requires = [
-    "setuptools>=45",
-    "wheel",
-    "setuptools_scm[toml]>=6.2",
+    "hatchling",
+    "hatch-vcs",
 ]
-build-backend = "setuptools.build_meta"
+build-backend = "hatchling.build"
 
 
-[tool.setuptools_scm]
-# Section required to populate package version from Git tag
+[tool.hatch.version]
+# Populate the package version from Git tags
+source = "vcs"
 
 
 [tool.interrogate]
