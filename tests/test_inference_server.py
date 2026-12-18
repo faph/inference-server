@@ -142,11 +142,11 @@ def test_prediction_custom_serializer():
         """Serializer from str to bytes"""
 
         @property
-        def CONTENT_TYPE(self) -> str:
+        def CONTENT_TYPE(self) -> str:  # pylint: disable=invalid-name  # Follows the SageMaker serializer interface
             """The MIME type for the serialized data"""
             return "application/octet-stream"
 
-        def serialize(self, data: str) -> bytes:
+        def serialize(self, data: str) -> bytes:  # pylint: disable=no-self-use  # Instance method per SageMaker interface
             """Return the serialized data"""
             return data.encode()  # Simple str to bytes serializer
 
@@ -154,7 +154,7 @@ def test_prediction_custom_serializer():
         """Deserializer from bytes to str"""
 
         @property
-        def ACCEPT(self) -> tuple[str]:
+        def ACCEPT(self) -> tuple[str]:  # pylint: disable=invalid-name  # Follows the SageMaker deserializer interface
             """The content types that are supported by this deserializer"""
             return ("application/octet-stream",)
 

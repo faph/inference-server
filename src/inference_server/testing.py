@@ -33,7 +33,7 @@ class ImplementsSerialize(Protocol):
     """Interface compatible with :class:`sagemaker.serializers.BaseSerializer`"""
 
     @property
-    def CONTENT_TYPE(self) -> str:
+    def CONTENT_TYPE(self) -> str:  # pylint: disable=invalid-name  # Follows the SageMaker serializer interface
         """The MIME type for the serialized data"""
 
     def serialize(self, data: Any) -> bytes:
@@ -44,7 +44,7 @@ class ImplementsDeserialize(Protocol):
     """Interface compatible with :class:`sagemaker.deserializers.BaseDeserializer`"""
 
     @property
-    def ACCEPT(self) -> tuple[str]:
+    def ACCEPT(self) -> tuple[str]:  # pylint: disable=invalid-name  # Follows the SageMaker deserializer interface
         """The content types that are supported by this deserializer"""
 
     def deserialize(self, stream: botocore.response.StreamingBody, content_type: str) -> Any:
@@ -55,11 +55,11 @@ class _PassThroughSerializer:
     """Serialize bytes as bytes"""
 
     @property
-    def CONTENT_TYPE(self) -> str:
+    def CONTENT_TYPE(self) -> str:  # pylint: disable=invalid-name  # Follows the SageMaker serializer interface
         """The MIME type for the serialized data"""
         return "application/octet-stream"
 
-    def serialize(self, data: bytes) -> bytes:
+    def serialize(self, data: bytes) -> bytes:  # pylint: disable=no-self-use  # Instance method per SageMaker interface
         """Return the serialized data"""
         assert isinstance(data, bytes)
         return data
@@ -69,7 +69,7 @@ class _PassThroughDeserializer:
     """Deserialize bytes as bytes"""
 
     @property
-    def ACCEPT(self) -> tuple[str]:
+    def ACCEPT(self) -> tuple[str]:  # pylint: disable=invalid-name  # Follows the SageMaker deserializer interface
         """The content types that are supported by this deserializer"""
         return ("application/octet-stream",)
 
