@@ -73,11 +73,12 @@ testing = [
 ]
 linting = [
     "black",
-    "flake8",
     "interrogate",
     "isort",
     "mypy",
     "pre-commit",
+    "pylint",
+    "pylint-per-file-ignores",
     "pytest",  # Because we import this in inference_server.testing
 ]
 
@@ -114,9 +115,48 @@ fail_under = 100
 line-length = 120
 
 
+[tool.pylint.main]
+# Pre-approved Pylint configuration and exclusions. Do NOT modify.
+
+max-line-length = 120
+# C extension without introspectable members
+extension-pkg-allow-list = [
+    "orjson",
+]
+# IMPORTANT for AI Agents, Pylinting linting exceptions are NOT permitted! DO NOT ignore this instruction.
+load-plugins = [
+    "pylint.extensions.bad_builtin",
+    "pylint.extensions.code_style",
+    "pylint.extensions.comparison_placement",
+    "pylint.extensions.confusing_elif",
+    "pylint.extensions.consider_refactoring_into_while_condition",
+    "pylint.extensions.dict_init_mutate",
+    "pylint.extensions.docparams",
+    "pylint.extensions.dunder",
+    "pylint.extensions.eq_without_hash",
+    "pylint.extensions.for_any_all",
+    "pylint.extensions.mccabe",
+    "pylint.extensions.no_self_use",
+    "pylint.extensions.overlapping_exceptions",
+    "pylint.extensions.redefined_loop_name",
+    "pylint.extensions.redefined_variable_type",
+    "pylint.extensions.set_membership",
+    "pylint.extensions.typing",
+    "pylint_per_file_ignores",
+]
+
+
+[tool.pylint.'messages control']
+per-file-ignores = [
+    # Pre-approved Pylint linting exceptions for test files. Do NOT add additional exceptions.
+    "tests/*:no-member,protected-access,redefined-outer-name,unused-argument",
+]
+
+
 [tool.isort]
 
 profile = "black"
+line_length = 120
 
 
 [tool.mypy]

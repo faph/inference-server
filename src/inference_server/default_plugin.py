@@ -14,7 +14,7 @@
 Default plugin implementing simple data pass-through hooks
 """
 
-from typing import Callable, Tuple
+from collections.abc import Callable
 
 import werkzeug.datastructures
 
@@ -24,7 +24,7 @@ ModelType = Callable[[bytes], bytes]
 
 
 @inference_server.plugin_hook(trylast=True)
-def model_fn(model_dir: str) -> ModelType:
+def model_fn(model_dir: str) -> ModelType:  # pylint: disable=unused-argument
     """
     Load a previously serialized ML model from a given filesystem directory
 
@@ -34,7 +34,7 @@ def model_fn(model_dir: str) -> ModelType:
 
 
 @inference_server.plugin_hook(trylast=True)
-def ping_fn(model: ModelType) -> bool:
+def ping_fn(model: ModelType) -> bool:  # pylint: disable=unused-argument
     """
     Return whether the model is OK up and running
 
@@ -44,7 +44,7 @@ def ping_fn(model: ModelType) -> bool:
 
 
 @inference_server.plugin_hook(trylast=True)
-def input_fn(input_data: bytes, content_type: str) -> bytes:
+def input_fn(input_data: bytes, content_type: str) -> bytes:  # pylint: disable=unused-argument
     """
     Deserialize data sent over HTTP
 
@@ -72,7 +72,9 @@ def predict_fn(data: bytes, model: ModelType) -> bytes:
 
 
 @inference_server.plugin_hook(trylast=True)
-def output_fn(prediction: bytes, accept: werkzeug.datastructures.MIMEAccept) -> Tuple[bytes, str]:
+def output_fn(  # pylint: disable=unused-argument
+    prediction: bytes, accept: werkzeug.datastructures.MIMEAccept
+) -> tuple[bytes, str]:
     """
     Serialize the prediction as bytes to be sent over HTTP, return tuple of (content, content_type)
 

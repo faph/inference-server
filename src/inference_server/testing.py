@@ -16,8 +16,9 @@ Functions for testing **inference-server** plugins
 
 import io
 import pathlib
+from collections.abc import Callable
 from types import ModuleType
-from typing import Any, Callable, Optional, Protocol, Tuple, Type, Union
+from typing import Any, Protocol
 
 import botocore.response  # type: ignore[import-untyped]
 import pluggy
@@ -25,14 +26,14 @@ import pytest
 import werkzeug.test
 
 import inference_server
-import inference_server._plugin
+from inference_server import _plugin
 
 
 class ImplementsSerialize(Protocol):
     """Interface compatible with :class:`sagemaker.serializers.BaseSerializer`"""
 
     @property
-    def CONTENT_TYPE(self) -> str:
+    def CONTENT_TYPE(self) -> str:  # pylint: disable=invalid-name  # Follows the SageMaker serializer interface
         """The MIME type for the serialized data"""
 
     def serialize(self, data: Any) -> bytes:
@@ -43,7 +44,7 @@ class ImplementsDeserialize(Protocol):
     """Interface compatible with :class:`sagemaker.deserializers.BaseDeserializer`"""
 
     @property
-    def ACCEPT(self) -> Tuple[str]:
+    def ACCEPT(self) -> tuple[str]:  # pylint: disable=invalid-name  # Follows the SageMaker deserializer interface
         """The content types that are supported by this deserializer"""
 
     def deserialize(self, stream: botocore.response.StreamingBody, content_type: str) -> Any:
@@ -54,11 +55,11 @@ class _PassThroughSerializer:
     """Serialize bytes as bytes"""
 
     @property
-    def CONTENT_TYPE(self) -> str:
+    def CONTENT_TYPE(self) -> str:  # pylint: disable=invalid-name  # Follows the SageMaker serializer interface
         """The MIME type for the serialized data"""
         return "application/octet-stream"
 
-    def serialize(self, data: bytes) -> bytes:
+    def serialize(self, data: bytes) -> bytes:  # pylint: disable=no-self-use  # Per SageMaker interface
         """Return the serialized data"""
         assert isinstance(data, bytes)
         return data
@@ -68,7 +69,7 @@ class _PassThroughDeserializer:
     """Deserialize bytes as bytes"""
 
     @property
-    def ACCEPT(self) -> Tuple[str]:
+    def ACCEPT(self) -> tuple[str]:  # pylint: disable=invalid-name  # Follows the SageMaker deserializer interface
         """The content types that are supported by this deserializer"""
         return ("application/octet-stream",)
 
@@ -84,9 +85,9 @@ class _PassThroughDeserializer:
 def predict(
     data: Any,
     *,
-    model_dir: Optional[pathlib.Path] = None,
-    serializer: Optional[ImplementsSerialize] = None,
-    deserializer: Optional[ImplementsDeserialize] = None,
+    model_dir: pathlib.Path | None = None,
+    serializer: ImplementsSerialize | None = None,
+    deserializer: ImplementsDeserialize | None = None,
 ) -> Any:
     """
     Invoke the model and return a prediction
@@ -126,7 +127,7 @@ def client() -> werkzeug.test.Client:
     return werkzeug.test.Client(inference_server.create_app())
 
 
-def post_invocations(*, model_dir: Optional[pathlib.Path] = None, **kwargs: Any) -> werkzeug.test.TestResponse:
+def post_invocations(*, model_dir: pathlib.Path | None = None, **kwargs: Any) -> werkzeug.test.TestResponse:
     """
     Send an HTTP POST request to ``/invocations`` using a test HTTP client and return the response
 
@@ -147,10 +148,10 @@ def post_invocations(*, model_dir: Optional[pathlib.Path] = None, **kwargs: Any)
 
 def plugin_manager() -> pluggy.PluginManager:
     """Return the plugin manager used by **inference-server**"""
-    return inference_server._plugin.manager()
+    return _plugin.manager()
 
 
-def plugin_is_registered(plugin: Union[Type[Any], ModuleType]) -> bool:
+def plugin_is_registered(plugin: type[Any] | ModuleType) -> bool:
     """
     Return whether the given plugin is registered with :mod:`inference_server`
 

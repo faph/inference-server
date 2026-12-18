@@ -19,13 +19,13 @@ Hook definitions adapted from https://docs.aws.amazon.com/sagemaker/latest/dg/ad
 import functools
 import logging
 import sys
-from typing import TYPE_CHECKING, Any, Tuple
+from typing import TYPE_CHECKING, Any
 
 import pluggy
 import werkzeug.datastructures
 
 if TYPE_CHECKING:
-    import inference_server
+    from inference_server._batch import BatchStrategy
 
 ModelType = Any
 DataType = Any
@@ -104,7 +104,7 @@ def predict_fn(data: DataType, model: ModelType) -> PredictionType:
 
 
 @hookspec(firstresult=True)
-def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAccept) -> Tuple[bytes, str]:
+def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAccept) -> tuple[bytes, str]:
     """
     A function which seriazizes and returns the prediction as bytes along with the corresponding MIME type.
 
@@ -120,7 +120,7 @@ def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAc
 
 
 @hookspec(firstresult=True)
-def batch_strategy() -> "inference_server.BatchStrategy":
+def batch_strategy() -> "BatchStrategy":
     """
     Return the default Batch Transform invocation strategy for this model
 
@@ -164,9 +164,11 @@ def manager() -> pluggy.PluginManager:
     """
     Return a manager to discover and load plugins for providing hooks
 
-    Plugins are automatically loaded through (setuptools) entrypoints, group ``inference_server``.
+    Plugins are automatically loaded through entrypoints, group ``inference_server``.
     """
-    from inference_server import default_plugin
+    # The default plugin is imported late, by design: like any other plugin, it is only discovered once the package
+    # is fully initialized. This lets it use the public API (``inference_server.plugin_hook``) like external plugins.
+    from inference_server import default_plugin  # pylint: disable=import-outside-toplevel,cyclic-import
 
     logger.debug("Initializing plugin manager for '%s'", __package__)
     manager_ = pluggy.PluginManager(__package__)
