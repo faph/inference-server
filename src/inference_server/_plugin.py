@@ -50,6 +50,7 @@ def model_fn(model_dir: str) -> ModelType:
     :param model_dir: Local filesystem directory containing the model files. This is always :file:`/opt/ml/model` when
                       invoked by **inference-server**.
     """
+    raise NotImplementedError
 
 
 @hookspec(firstresult=True)
@@ -65,6 +66,7 @@ def ping_fn(model: ModelType) -> bool:
 
     :param model: Model object
     """
+    raise NotImplementedError
 
 
 @hookspec(firstresult=True)
@@ -79,6 +81,7 @@ def input_fn(input_data: bytes, content_type: str) -> DataType:
     :param input_data:   Raw HTTP body data
     :param content_type: The content type (MIME) corresponding with the body data, e.g. ``application/json``
     """
+    raise NotImplementedError
 
 
 @hookspec(firstresult=True)
@@ -97,6 +100,7 @@ def predict_fn(data: DataType, model: ModelType) -> PredictionType:
     :param data:  Deserialized input features (the output from :func:`input_fn`)
     :param model: Model object (the output from :func:`model_fn`)
     """
+    raise NotImplementedError
 
 
 @hookspec(firstresult=True)
@@ -112,6 +116,7 @@ def output_fn(prediction: PredictionType, accept: werkzeug.datastructures.MIMEAc
     :param prediction: The output from the model as return by :func:`predict_fn`
     :param accept:     MIME type(s) requested/accepted by the client, e.g. ``application/json``
     """
+    raise NotImplementedError
 
 
 @hookspec(firstresult=True)
@@ -126,6 +131,7 @@ def batch_strategy() -> "inference_server.BatchStrategy":
 
     A model may support one or multiple invocation strategies depending on its implementation of the server hooks.
     """
+    raise NotImplementedError
 
 
 @hookspec(firstresult=True)
@@ -138,6 +144,7 @@ def max_concurrent_transforms() -> int:
     If users do not specify a maximum number of concurrent transforms when creating a Batch Transform job, the value
     returned by this hook will be used.
     """
+    raise NotImplementedError
 
 
 @hookspec(firstresult=True)
@@ -149,6 +156,7 @@ def max_payload_in_mb() -> int:
 
     The value of :func:`max_payload_in_mb` × :func:`max_concurrent_transforms` should be ≤ 100 MB.
     """
+    raise NotImplementedError
 
 
 @functools.lru_cache(maxsize=None)
