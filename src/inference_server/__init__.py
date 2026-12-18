@@ -32,11 +32,7 @@ from inference_server._plugin import hook as plugin_hook
 if TYPE_CHECKING:
     from _typeshed.wsgi import WSGIApplication
 
-try:
-    from importlib import metadata
-except ImportError:  # pragma: no cover
-    # Python < 3.8
-    import importlib_metadata as metadata  # type: ignore
+from importlib import metadata
 
 __all__ = (
     "BatchStrategy",
