@@ -57,3 +57,21 @@ Depending on the messaging/queueing system and cloud environment, you have vario
 For example, in AWS, you could deploy a Lambda function which consumes messages from AWS SQS, then send this as an HTTP request to AWS SageMaker.
 Equally, the Lambda function could write the SageMaker response to another SQS queue.
 Of course, instead of a Lambda function you could use any other compute platform to deploy similar logic, including an EKS pods or ECS task.
+
+
+Can I use **inference-server** to deploy a model to other cloud providers?
+--------------------------------------------------------------------------
+
+Absolutely, yes! By design **inference-server** is a generic Python WSGI application and can be deployed to any cloud provider that supports Docker containers.
+The HTTP API endpoint is fixed at ``/invocations``, but the payload structure itself is generic and should be specified depending on the model being deployed.
+
+Local runs and non-dockerized environments are also supported by configuring **inference-server** with any Python WSGI web server such as Gunicorn.
+
+The design strictly separates the following layers in the architecture:
+
+1. ML model logic
+2. **inference-server** WSGI application
+3. WSGI web server (e.g. Gunicorn)
+4. Docker container image
+5. Container orchestration platform (e.g. AWS SageMaker, Kubernetes, etc.)
+6. Cloud provider (e.g. AWS, Azure, GCP, etc.)
