@@ -137,6 +137,11 @@ ignore = [
 [tool.pylint.main]
 
 max-line-length = 120
+ignore = [
+    ".tox",
+    ".venv",
+    "docs",
+]
 # C extension without introspectable members
 extension-pkg-allow-list = [
     "orjson",
