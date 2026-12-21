@@ -95,6 +95,11 @@ build-backend = "hatchling.build"
 source = "vcs"
 
 
+[tool.coverage.run]
+
+branch = true
+
+
 [tool.coverage.report]
 
 fail_under = 100
